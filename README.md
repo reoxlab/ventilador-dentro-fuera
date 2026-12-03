@@ -1,0 +1,15 @@
+# Ventilador dentro-fuera · Reox Lab
+
+Dos cuartos parten de 31 °C, con aire exterior a 19 °C y la ventana opuesta abierta. En el modelo ajustado, la extracción llega a 21 °C en 16:52 min simulados y la impulsión en 41:45 min. El [balance y la calibración](docs/modelo.md) incluyen los residuos, las unidades y el alcance de las flechas.
+
+## Ejecutar en Magi
+
+Desde el directorio del repositorio:
+
+```bash
+/home/rixuko/venvs/autodromo/bin/python -m pytest
+PYTHONPATH=src /home/rixuko/venvs/autodromo/bin/python scripts/calibrar.py
+PYTHONPATH=src /home/rixuko/venvs/autodromo/bin/python render/video_pygame.py ../ventilador-dentro-fuera-9x16.mp4
+```
+
+Se usa Pygame sin pantalla para animar el corte del cuarto y ffmpeg para codificar RGB por tubería como MP4 H.264 sin audio. El vídeo completo dura 44 s, con 1080 × 1920 px y 30 fps. La prueba de vídeo codifica un tramo de 1 s y verifica formato, duración, cadencia y ausencia de audio con ffprobe.

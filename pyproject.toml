@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ventilador-dentro-fuera"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["numpy", "numba", "pygame"]
+
+[project.optional-dependencies]
+dev = ["pytest", "scipy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
