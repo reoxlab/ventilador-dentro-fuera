@@ -19,13 +19,17 @@ def residuos(log_parametros):
     """Devuelve residuos en unidades de escala para parámetros en log natural.
 
     El cruce entre 420 y 600 s se impone mediante una penalización
-    unilateral en cada extremo, expresada en unidades de 0.3 K.
+    unilateral en cada extremo, expresada en unidades de 0.3 K. Un tercer
+    residuo unilateral exige que OUT vaya por delante al menos 0.3 K a
+    570 s (9:30 min), con escala de 0.1 K, para que el cruce quede con
+    margen dentro del intervalo de 7 a 10 min (corrección M1, v0.1.1).
     """
     temperaturas = [serie[:, 0] for serie in simular(Parametros(*np.exp(log_parametros)))]
     errores = [(temperaturas[i][t] - objetivo) / escala
                for i, t, objetivo, escala in REFERENCIAS]
     diferencia = temperaturas[1] - temperaturas[0]
-    errores.extend((min(0, diferencia[420]) / 0.3, max(0, diferencia[600]) / 0.3))
+    errores.extend((min(0, diferencia[420]) / 0.3, max(0, diferencia[600]) / 0.3,
+                    max(0, diferencia[570] + 0.3) / 0.1))
     return errores
 
 

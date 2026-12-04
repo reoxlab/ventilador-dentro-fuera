@@ -47,7 +47,15 @@ def integrar(segundos, capacidad_masa, acoplamiento, g_base, g_final, centro, an
 
 
 def simular(parametros, segundos=3600):
-    """Devuelve las series IN y OUT para los parámetros y la duración en s."""
+    """Devuelve las series IN y OUT para los parámetros y la duración en s.
+
+    parametros es un Parametros y segundos es la duración entera en s
+    (3600 por defecto). Devuelve dos matrices de (segundos + 1) filas y
+    3 columnas: temperatura del aire en °C, temperatura de la masa en °C
+    y calor exportado acumulado en J, muestreadas cada 1 s. IN se integra
+    con conductancia de ventilación constante (ventilacion_in) y OUT con
+    la transición tanh de ventilacion_out_inicial a ventilacion_out_final.
+    """
     p = parametros
     inflow = integrar(segundos, p.capacidad_masa, p.acoplamiento,
                        p.ventilacion_in, p.ventilacion_in, p.centro, p.ancho)
@@ -70,4 +78,4 @@ def primer_cruce(serie, umbral):
     return i + (serie[i] - umbral) / (serie[i] - serie[i + 1])
 
 
-AJUSTE = Parametros(36_000, 84.9503, 54.4001, 16.1249, 235.3180, 530.414, 77.262)
+AJUSTE = Parametros(36_000, 107.3674, 54.2377, 1.0, 239.1985, 481.6764, 150.872)

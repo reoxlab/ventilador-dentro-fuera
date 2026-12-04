@@ -127,6 +127,7 @@ def fotograma(lienzo, t, series, cruce, llegadas):
         texto(lienzo, "adentro o hacia", 72, 383, 81, DORADO, True)
         texto(lienzo, "afuera?", 72, 489, 81, DORADO, True)
         texto(lienzo, "Cuarto a 31 °C  /  Exterior a 19 °C", 72, 680, 43)
+        texto(lienzo, "Ejemplo: hacia adentro", 72, 758, 36, AZUL, True)
         cuarto(lienzo, 835, 31, "IN", t, 470)
         texto(lienzo, "Ventana abierta al otro lado", 72, 1420, 44)
         texto(lienzo, "¿Cuál llega primero a 21 °C?", 72, 1500, 44)
@@ -180,7 +181,9 @@ def fotograma(lienzo, t, series, cruce, llegadas):
             texto(lienzo, etiqueta, 112, y + 38, 36, color, True)
             texto(lienzo, f"≈{llegadas[indice] / 60:.0f} min", 108, y + 99, 116, BLANCO, True)
         texto(lienzo, "Modelo ajustado a una simulación de referencia", 72, 1445, 34, SUAVE)
-        texto(lienzo, "Reox Lab · Física en movimiento", 72, 1650, 48, DORADO, True)
+        texto(lienzo, "Ciencia y tecnología sin humo", 72, 1650, 48, DORADO, True)
+        texto(lienzo, "@reoxlab", 72, 1745, 40, BLANCO, True)
+        texto(lienzo, "Simulación: Python + Numba", 72, 1830, 28, SUAVE)
 
 
 def generar_video(salida, fotogramas=None):
@@ -211,7 +214,12 @@ def generar_video(salida, fotogramas=None):
 
 
 def main():
-    """Lee la ruta de salida de la CLI y genera el vídeo completo. Devuelve None."""
+    """Lee la ruta de salida de la CLI y genera el vídeo completo. Devuelve None.
+
+    La ruta se recibe como único argumento posicional. El vídeo de salida
+    es un MP4 H.264 sin audio, de 1080 × 1920 px, 30 fps y 44 s de
+    duración (1320 fotogramas), con el modelo AJUSTE de modelo.py.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("salida", type=Path)
     generar_video(parser.parse_args().salida)
