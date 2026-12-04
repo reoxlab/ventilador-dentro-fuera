@@ -61,7 +61,11 @@ El balance calcula la temperatura media. Las flechas representan trayectorias es
 
 ## Verificación del vídeo
 
-El vídeo final (44 s, 1080 × 1920 px, 30 fps, sin audio) se verifica con ffprobe en `tests/test_proyecto.py` (`test_video_final`); los fotogramas de la portada («Ejemplo: hacia adentro») y del cierre (lema «Ciencia y tecnología sin humo» y @reoxlab) se comprobaron visualmente tras el render v0.1.1.
+El vídeo final (44 s, 1080 × 1920 px, 30 fps, sin audio) se verifica con ffprobe en `tests/test_proyecto.py` (`test_video_final`); los fotogramas de la portada («Ejemplo: hacia adentro») y del cierre (lema «Ciencia y tecnología sin humo» y @reoxlab) se comprobaron visualmente tras el render v0.1.2, con el flujo animado visible en la carrera y en las escenas de explicación.
+
+## Cambios en v0.1.2
+
+Solo visualización del flujo, sin tocar el modelo ni los números (cruce 9:14 min, OUT 16:58 min, IN 41:31 min): más líneas de corriente (IN 3 → 5, OUT 2 → 4, ALTO 2 → 3), tubos gruesos de color con contorno oscuro para que contrasten con el fondo frío o caliente, puntas de flecha a lo largo de cada recorrido y partículas brillantes con estela que avanzan por las rutas, en ambos paneles de la carrera y en las escenas de explicación. El aire fresco que entra es azul, el caliente que sale es naranja y la recirculación es blanca; la descarga débil de IN sigue fina y pálida, con menos partículas. El test `test_flujo_animado` cubre que las partículas se mueven sobre su ruta y que un fotograma parado contiene flujo azul y naranja visible.
 
 ## Cambios en v0.1.1
 

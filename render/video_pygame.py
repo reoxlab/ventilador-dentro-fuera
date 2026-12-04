@@ -25,20 +25,38 @@ SUAVE = "#BFBBC4"
 AZUL = "#87C7FF"
 NARANJA = "#FFA16A"
 
+# Grosor en px de la línea de corriente y de su contorno oscuro, radio en
+# px de cada partícula, partículas por ruta y vueltas por segundo de vídeo.
+GROSOR_FLUJO = 10
+GROSOR_CONTORNO = 16
+RADIO_PARTICULA = 11
+PARTICULAS_POR_RUTA = 4
+VELOCIDAD_FLUJO = 0.18
+
 # Trayectorias en coordenadas normalizadas de pantalla, con y hacia abajo.
+# IN: entrada por el ventilador, dos bucles de recirculación, descarga
+# débil por la ventana y una segunda entrada paralela. OUT: reposición por
+# la ventana (dos chorros), extracción por el ventilador y barrido del
+# aire del cuarto hacia el ventilador. ALTO: entrada por la ventana y
+# dos salidas altas por el ventilador.
 FLUJOS = {
     "IN": (
         ((-.09, .49), (.30, .49), (.53, .60)),
         ((.53, .60), (.75, .54), (.81, .33), (.52, .23), (.29, .35)),
         ((.84, .49), (.96, .49), (1.09, .49)),
+        ((.53, .58), (.72, .47), (.78, .30), (.50, .18), (.30, .30)),
+        ((-.09, .42), (.28, .42), (.50, .52)),
     ),
     "OUT": (
         ((1.09, .49), (.79, .49), (.69, .61), (.35, .61), (.24, .49)),
         ((.24, .49), (-.09, .49)),
+        ((1.09, .42), (.78, .42), (.66, .54), (.36, .54), (.26, .44)),
+        ((.95, .56), (.60, .66), (.35, .66), (.24, .55)),
     ),
     "ALTO": (
         ((1.09, .49), (.75, .49), (.70, .61), (.38, .60)),
         ((.38, .60), (.28, .35), (.22, .19), (-.09, .19)),
+        ((.45, .55), (.34, .32), (.26, .16), (-.09, .16)),
     ),
 }
 
@@ -70,8 +88,147 @@ def flecha(lienzo, inicio, final, color, grosor):
     pygame.draw.polygon(lienzo, color, (b, base + normal * 9, base - normal * 9))
 
 
+def es_debil(modo, indice):
+    """Dice si una ruta es la descarga débil de IN. Devuelve un booleano.
+
+    modo es "IN", "OUT" o "ALTO" e indice es la posición de la ruta en
+    FLUJOS[modo]. Solo la tercera ruta de IN es débil: se dibuja más
+    fina, más pálida y con menos partículas que las demás.
+    """
+    return modo == "IN" and indice == 2
+
+
+def color_flujo(modo, indice):
+    """Devuelve el color CSS de una ruta de flujo. Devuelve una cadena.
+
+    modo es "IN", "OUT" o "ALTO" e indice es la posición de la ruta en
+    FLUJOS[modo]. El aire fresco que entra es azul, el aire caliente
+    que sale es naranja, la recirculación es blanca y la descarga
+    débil de IN es gris suave.
+    """
+    if es_debil(modo, indice):
+        return SUAVE
+    if modo == "IN":
+        return AZUL if indice in (0, 4) else BLANCO
+    if modo == "OUT":
+        return AZUL if indice in (0, 2) else NARANJA
+    return AZUL if indice == 0 else NARANJA
+
+
+def puntos_px(ruta, x, y, ancho, alto):
+    """Convierte una ruta normalizada a píxeles de pantalla. Devuelve una lista.
+
+    ruta es una tupla de puntos (x, y) en coordenadas normalizadas del
+    cuarto; x, y, ancho y alto describen el rectángulo del cuarto en px.
+    Devuelve una lista de Vector2 en píxeles.
+    """
+    return [pygame.Vector2(x + ancho * px, y + alto * py) for px, py in ruta]
+
+
+def punto_en_ruta_px(puntos, u):
+    """Devuelve el punto y la tangente unitaria en la fracción u de una ruta.
+
+    puntos es una lista de Vector2 en píxeles y u es la fracción
+    recorrida (0 al inicio, 1 al final; se recorta a ese intervalo).
+    La tangente se calcula sobre el segmento que contiene a u, así que
+    apunta en el sentido de la ruta. Devuelve (punto, tangente).
+    """
+    u = float(np.clip(u, 0, 1))
+    longitudes = [0.0]
+    for a, b in zip(puntos, puntos[1:]):
+        longitudes.append(longitudes[-1] + (b - a).length())
+    total = longitudes[-1]
+    if total <= 0:
+        return puntos[0], pygame.Vector2(1, 0)
+    objetivo = u * total
+    for i, (a, b) in enumerate(zip(puntos, puntos[1:])):
+        tramo = longitudes[i + 1] - longitudes[i]
+        if objetivo <= longitudes[i + 1] or i == len(puntos) - 2:
+            fraccion = 0.0 if tramo <= 0 else (objetivo - longitudes[i]) / tramo
+            tangente = (b - a).normalize() if tramo > 0 else pygame.Vector2(1, 0)
+            return a.lerp(b, float(np.clip(fraccion, 0, 1))), tangente
+    return puntos[-1], pygame.Vector2(1, 0)
+
+
+def fracciones_particulas(tiempo, cantidad, velocidad):
+    """Devuelve las fracciones de ruta de cada partícula. Devuelve una lista.
+
+    tiempo es el tiempo en s de vídeo, cantidad es el número de
+    partículas y velocidad son las vueltas completas por segundo de
+    vídeo. Las partículas se reparten uniformes y avanzan con el
+    tiempo; al llegar al final vuelven al inicio.
+    """
+    return [(k / cantidad + tiempo * velocidad) % 1 for k in range(cantidad)]
+
+
+def posiciones_particulas(puntos, tiempo, cantidad, velocidad):
+    """Devuelve las posiciones en px de las partículas sobre una ruta.
+
+    puntos es una lista de Vector2 en píxeles, tiempo es el tiempo en s
+    de vídeo, cantidad es el número de partículas y velocidad son las
+    vueltas completas por segundo de vídeo. Devuelve una lista de
+    Vector2, una por partícula, en el orden de fracciones_particulas.
+    """
+    return [
+        punto_en_ruta_px(puntos, u)[0]
+        for u in fracciones_particulas(tiempo, cantidad, velocidad)
+    ]
+
+
+def distancia_a_ruta(punto, puntos):
+    """Devuelve la distancia en px de un punto a una polilínea. Devuelve un flotante.
+
+    punto es un Vector2 en píxeles y puntos es una lista de Vector2 en
+    píxeles que define la polilínea. La distancia es la menor distancia
+    a cualquiera de sus segmentos.
+    """
+    mejor = float("inf")
+    for a, b in zip(puntos, puntos[1:]):
+        segmento = b - a
+        largo2 = segmento.length_squared()
+        fraccion = 0.0 if largo2 <= 0 else float(
+            np.clip((punto - a).dot(segmento) / largo2, 0, 1)
+        )
+        mejor = min(mejor, (punto - a.lerp(b, fraccion)).length())
+    return mejor
+
+
+def dibujar_flujo(lienzo, x, y, ancho, alto, modo, tiempo):
+    """Dibuja las líneas de corriente animadas de un modo. Devuelve None.
+
+    x, y, ancho y alto describen el rectángulo del cuarto en px, modo
+    es "IN", "OUT" o "ALTO" y tiempo es el tiempo en s de vídeo. Cada
+    ruta se dibuja como un tubo grueso de color con contorno oscuro
+    (visible sobre el fondo frío o caliente), con puntas de flecha a lo
+    largo del recorrido y partículas brillantes con estela que avanzan
+    por la ruta, para que el aire se vea moviéndose también en un
+    fotograma parado. La descarga débil de IN se dibuja más fina y
+    pálida, con menos partículas.
+    """
+    for indice, ruta in enumerate(FLUJOS[modo]):
+        debil = es_debil(modo, indice)
+        color = color_flujo(modo, indice)
+        puntos = puntos_px(ruta, x, y, ancho, alto)
+        grosor = 6 if debil else GROSOR_FLUJO
+        pygame.draw.lines(lienzo, FONDO, False, puntos, GROSOR_CONTORNO if not debil else 10)
+        pygame.draw.lines(lienzo, color, False, puntos, grosor)
+        for u in ((0.55,) if debil else (0.30, 0.62, 0.88)):
+            punto, tangente = punto_en_ruta_px(puntos, u)
+            flecha(lienzo, punto - tangente * 36, punto, color, grosor)
+        cantidad = 2 if debil else PARTICULAS_POR_RUTA
+        radio = 8 if debil else RADIO_PARTICULA
+        for u in fracciones_particulas(tiempo, cantidad, VELOCIDAD_FLUJO):
+            for retroceso, radio_estela in ((0.035, 7), (0.07, 4)):
+                estela, _ = punto_en_ruta_px(puntos, (u - retroceso) % 1)
+                pygame.draw.circle(lienzo, color, estela, radio_estela if not debil else 3)
+            posicion, _ = punto_en_ruta_px(puntos, u)
+            pygame.draw.circle(lienzo, FONDO, posicion, radio + 4)
+            pygame.draw.circle(lienzo, color, posicion, radio)
+            pygame.draw.circle(lienzo, BLANCO, posicion, 5 if not debil else 3)
+
+
 def cuarto(lienzo, y, temperatura, modo, tiempo, alto):
-    """Dibuja el corte térmico y las corrientes esquemáticas. Devuelve None.
+    """Dibuja el corte térmico y las corrientes animadas. Devuelve None.
 
     y y alto se expresan en px, temperatura en °C y tiempo en s de vídeo.
     El color de fondo representa la temperatura media del nodo de aire.
@@ -103,14 +260,7 @@ def cuarto(lienzo, y, temperatura, modo, tiempo, alto):
         pygame.draw.line(lienzo, SUAVE, centro_fan, centro_fan + brazo * 27, 10)
     pygame.draw.circle(lienzo, DORADO, centro_fan, 7)
 
-    for indice, ruta in enumerate(FLUJOS[modo]):
-        debil = modo == "IN" and indice == 2
-        color = SUAVE if debil else (AZUL if indice == 0 and modo != "IN" else BLANCO)
-        for origen, destino in zip(ruta, ruta[1:]):
-            a = pygame.Vector2(x + ancho * origen[0], y + alto * origen[1])
-            b = pygame.Vector2(x + ancho * destino[0], y + alto * destino[1])
-            flecha(lienzo, a.lerp(b, .06), a.lerp(b, .94), color, 4 if debil else 7)
-            pygame.draw.circle(lienzo, color, a.lerp(b, (tiempo * .85) % 1), 4)
+    dibujar_flujo(lienzo, x, y, ancho, alto, modo, tiempo)
 
 
 def fotograma(lienzo, t, series, cruce, llegadas):

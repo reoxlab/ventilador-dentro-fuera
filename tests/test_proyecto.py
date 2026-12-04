@@ -6,7 +6,21 @@ import subprocess
 import numpy as np
 import pytest
 
-from render.video_pygame import FLUJOS, generar_video
+from render.video_pygame import (
+    AZUL,
+    FLUJOS,
+    NARANJA,
+    PARTICULAS_POR_RUTA,
+    RADIO_PARTICULA,
+    VELOCIDAD_FLUJO,
+    color_flujo,
+    cuarto,
+    distancia_a_ruta,
+    es_debil,
+    generar_video,
+    posiciones_particulas,
+    puntos_px,
+)
 from ventilador_dentro_fuera.modelo import (
     AJUSTE, C_AIRE, T_EXTERIOR, primer_cruce, simular,
 )
@@ -60,20 +74,81 @@ def test_flechas():
     Cubre IN, OUT y ALTO: la recirculación de IN permanece dentro del
     cuarto y la descarga de IN es la tercera trayectoria, fina y gris en
     el render; la salida de ALTO cruza por arriba, cerca del techo.
+    Desde la v0.1.2 hay más líneas por modo: dos bucles de
+    recirculación y una segunda entrada en IN, dos chorros de
+    reposición y un barrido hacia el ventilador en OUT, y una segunda
+    salida alta en ALTO.
     """
-    entrada, recirculacion, descarga = FLUJOS["IN"]
-    reposicion, extraccion = FLUJOS["OUT"]
-    entrada_alto, salida_alto = FLUJOS["ALTO"]
+    entrada, recirculacion, descarga = FLUJOS["IN"][:3]
+    reposicion, extraccion = FLUJOS["OUT"][:2]
+    entrada_alto, salida_alto = FLUJOS["ALTO"][:2]
     assert entrada[0][0] < 0 < entrada[-1][0]
     assert descarga[0][0] < 1 < descarga[-1][0]
     assert reposicion[-1][0] < 1 < reposicion[0][0]
     assert extraccion[-1][0] < 0 < extraccion[0][0]
     assert all(0 < x < 1 and 0 < y < 1 for x, y in recirculacion)
     assert recirculacion[-1][0] < recirculacion[0][0]
-    assert len(FLUJOS["IN"]) == 3
+    assert len(FLUJOS["IN"]) == 5
+    assert len(FLUJOS["OUT"]) == 4
+    assert len(FLUJOS["ALTO"]) == 3
     assert entrada_alto[0][0] > 1 > entrada_alto[-1][0]
     assert salida_alto[0][0] > 0 > salida_alto[-1][0]
     assert salida_alto[-1][1] < 0.3
+    recirculacion_alta = FLUJOS["IN"][3]
+    assert all(0 < x < 1 and 0 < y < 1 for x, y in recirculacion_alta)
+    assert recirculacion_alta[-1][0] < recirculacion_alta[0][0]
+    entrada_alta = FLUJOS["IN"][4]
+    assert entrada_alta[0][0] < 0 < entrada_alta[-1][0]
+    reposicion_alta = FLUJOS["OUT"][2]
+    assert reposicion_alta[0][0] > 1 > reposicion_alta[-1][0]
+    barrido = FLUJOS["OUT"][3]
+    assert all(0 < x < 1 and 0 < y < 1 for x, y in barrido)
+    assert barrido[-1][0] < 0.3
+    salida_alta_extra = FLUJOS["ALTO"][2]
+    assert salida_alta_extra[0][0] > 0 > salida_alta_extra[-1][0]
+    assert salida_alta_extra[-1][1] < 0.3
+
+
+def test_flujo_animado():
+    """Comprueba que el flujo se ve: líneas gruesas y partículas que se mueven.
+
+    Las partículas son al menos 3 por ruta y de radio visible, avanzan
+    con el tiempo de vídeo y caen siempre sobre su ruta; la descarga
+    débil de IN lleva menos partículas. El aire fresco es azul y el
+    caliente que sale es naranja. Además, un fotograma parado del
+    cuarto contiene cientos de píxeles de flujo azul y naranja, así
+    que el recorrido se distingue sin necesidad de movimiento.
+    """
+    import pygame
+
+    assert PARTICULAS_POR_RUTA >= 3
+    assert RADIO_PARTICULA >= 9
+    assert VELOCIDAD_FLUJO > 0
+    assert es_debil("IN", 2)
+    assert not es_debil("IN", 0)
+    assert not es_debil("OUT", 1)
+    assert color_flujo("OUT", 0) == AZUL
+    assert color_flujo("OUT", 1) == NARANJA
+    assert color_flujo("IN", 0) == AZUL
+    for modo, rutas in FLUJOS.items():
+        for indice, ruta in enumerate(rutas):
+            puntos = puntos_px(ruta, 142, 500, 796, 382)
+            assert len(puntos) == len(ruta)
+            cantidad = 2 if es_debil(modo, indice) else PARTICULAS_POR_RUTA
+            antes = posiciones_particulas(puntos, 8.0, cantidad, VELOCIDAD_FLUJO)
+            despues = posiciones_particulas(puntos, 8.5, cantidad, VELOCIDAD_FLUJO)
+            assert len(antes) == cantidad
+            assert antes != despues
+            for posicion in antes:
+                assert distancia_a_ruta(posicion, puntos) < 2.0
+    pygame.font.init()
+    lienzo = pygame.Surface((1080, 1920))
+    cuarto(lienzo, 500, 25, "OUT", 8.0, 382)
+    pixeles = np.array(pygame.surfarray.pixels3d(lienzo)[142:938, 500:882])
+    azul = np.count_nonzero(np.all(pixeles == np.array([135, 199, 255]), axis=2))
+    naranja = np.count_nonzero(np.all(pixeles == np.array([255, 161, 106]), axis=2))
+    assert azul > 300
+    assert naranja > 300
 
 
 def test_video_final():
@@ -84,7 +159,7 @@ def test_video_final():
     """
     from pathlib import Path
 
-    video = Path(__file__).resolve().parent.parent.parent / "ventilador-dentro-fuera-v011-9x16.mp4"
+    video = Path(__file__).resolve().parent.parent.parent / "ventilador-dentro-fuera-v012-9x16.mp4"
     if not video.exists():
         pytest.skip(f"falta el vídeo final {video}")
     datos = json.loads(subprocess.check_output(
