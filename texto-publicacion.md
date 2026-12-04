@@ -1,15 +1,38 @@
-# ¿Ventilador hacia adentro o hacia afuera?
+# Ventilador dentro-fuera — texto de publicación (v0.2.0)
 
-Dos cuartos comienzan a 31 °C y el exterior se mantiene a 19 °C. Con la ventana opuesta abierta, se compara cuánto tarda el aire de cada cuarto en llegar a 21 °C.
+NO PUBLICADO. Texto listo para Instagram, Threads, Facebook y YouTube
+Shorts. El vídeo es `ventilador-dentro-fuera-v020-9x16.mp4` (48 s).
 
-- Hacia afuera, el ventilador expulsa aire caliente. Se reduce la presión en el cuarto y entra aire exterior a 19 °C por la ventana opuesta.
-- Hacia adentro, entra aire fresco por el ventilador y parte del aire se recircula antes de salir por la ventana. En el modelo, las paredes y los muebles devuelven calor al aire y el enfriamiento se frena cerca de 23.5 °C.
-- El aire caliente es menos denso y tiende a subir. Si se dispone de una salida cerca del techo, se puede extraer aire por arriba y usar la ventana opuesta como entrada de aire fresco.
+## Texto completo (Instagram / Facebook / YouTube)
 
-En esta simulación ajustada, el cuarto con extracción llega a la meta en unos 17 min simulados, frente a 41 min con el ventilador hacia adentro.
+¿Ventilador hacia adentro o hacia afuera?
 
-#Física #Ventilación #TransferenciaDeCalor #Simulación #ReoxLab
+Dos cuartos a 31 °C, exterior a 19 °C, mismo ventilador y mismo
+caudal (0,045 m³/s). El modelo reducido decía que hacia afuera se
+llegaba a 21 °C en 17 minutos y hacia adentro en 41. Lo comprobamos
+con CFD real (OpenFOAM): ninguno llega en una hora.
 
-## Notas al publicar
+A 60 minutos, hacia afuera queda en 25,8 °C y hacia adentro en
+25,9 °C. Hacia afuera sigue ganando, pero por 0,07 grados, no por
+24 minutos. ¿Por qué? Las paredes mandan: paredes y cama suman
+4,57 MJ/K, 127 veces la masa del modelo reducido. El aire se queda
+casi 5 grados por debajo de las paredes y el enfriamiento se frena
+a los 15 minutos. Y hacia adentro el chorro frío se hunde, corre por
+el suelo y sale por la ventana, mientras el aire caliente queda
+atrapado arriba.
 
-Vídeo vertical de 44 s, sin audio. Texto sujeto a revisión de Francisco antes de publicarse.
+Modelado con OpenFOAM. Ciencia y tecnología sin humo. @reoxlab
+
+#ReoxLab #CFD #OpenFOAM #ventilacion #fisica #ciencia
+
+## Texto corto (Threads)
+
+¿Ventilador hacia adentro o hacia afuera? El modelo decía 17 contra
+41 minutos para llegar a 21 °C. El CFD real dice otra cosa: en una
+hora ninguno llega (25,8 °C contra 25,9 °C). Las paredes mandan:
+4,57 MJ/K, 127 veces la masa del modelo. Modelado con OpenFOAM.
+@reoxlab
+
+## Título (YouTube)
+
+¿Ventilador hacia adentro o hacia afuera? El CFD corrige al modelo

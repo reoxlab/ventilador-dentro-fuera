@@ -1,0 +1,6 @@
+#!/bin/bash
+# Borra la malla, las corridas y los logs de construcción de la v0.2.0.
+# No toca resultados/ (los CSV y JSON extraídos) ni los scripts.
+cd "$(dirname -- "$0")" || exit 1
+rm -rf mesh runs log.makeMesh
+echo "limpio"

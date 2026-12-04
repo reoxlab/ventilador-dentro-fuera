@@ -1,0 +1,95 @@
+{
+  "in": {
+    "configuracion": "in",
+    "tiempo_final_s": 3600.0,
+    "cruce_21C_s": null,
+    "cruce_21C_min": null,
+    "tmedia_15min_C": 26.313279082800022,
+    "tmedia_30min_C": 26.04134569520005,
+    "tmedia_60min_C": 25.915520383400008,
+    "tmedia_final_C": 25.915520383400008,
+    "paredes_final_C": {
+      "paredX0": 30.703353165900012,
+      "paredX4": 30.741131172899998,
+      "paredY0": 30.783484359,
+      "paredY3": 30.74201654000001,
+      "suelo": 30.284184605999997,
+      "techo": 30.98795476500004,
+      "cama": 30.519788374800044
+    },
+    "desfase_aire_pared_K": -4.764752899971434,
+    "caudal_fan_medio_m3s": 0.04572091527674326,
+    "caudal_ventana_medio_m3s": 0.045575850591155605,
+    "caudal_neto_medio_m3s": -0.0001450646855876558,
+    "calor_paredes_flujo_J": 1357182.8941871922,
+    "balance": {
+      "perdida_aire_J": 181931.34171163864,
+      "perdida_paredes_J": 1359807.803484427,
+      "perdida_total_J": 1541739.1451960658,
+      "evacuado_ventilacion_J": 490507.4446340011,
+      "residuo_relativo": 0.6818479661994815
+    }
+  },
+  "out": {
+    "configuracion": "out",
+    "tiempo_final_s": 3600.0,
+    "cruce_21C_s": null,
+    "cruce_21C_min": null,
+    "tmedia_15min_C": 26.28465678660001,
+    "tmedia_30min_C": 25.982957108500045,
+    "tmedia_60min_C": 25.849010997300013,
+    "tmedia_final_C": 25.849010997300013,
+    "paredes_final_C": {
+      "paredX0": 30.738136101800023,
+      "paredX4": 30.694746424700043,
+      "paredY0": 30.7774850335,
+      "paredY3": 30.739785088500014,
+      "suelo": 30.20811145380003,
+      "techo": 30.989143173000002,
+      "cama": 30.54307853130001
+    },
+    "desfase_aire_pared_K": -4.821058403642862,
+    "caudal_fan_medio_m3s": 0.044681871503075836,
+    "caudal_ventana_medio_m3s": 0.04481876264230272,
+    "caudal_neto_medio_m3s": -0.00013689113922688606,
+    "calor_paredes_flujo_J": 1419803.2387110433,
+    "balance": {
+      "perdida_aire_J": 184311.16084004747,
+      "perdida_paredes_J": 1423702.2146466468,
+      "perdida_total_J": 1608013.3754866943,
+      "evacuado_ventilacion_J": 1171820.9146380892,
+      "residuo_relativo": 0.27126171181044034
+    }
+  },
+  "gruesa-out": {
+    "configuracion": "gruesa-out",
+    "tiempo_final_s": 900.157642725218,
+    "cruce_21C_s": null,
+    "cruce_21C_min": null,
+    "tmedia_15min_C": 25.79345699495686,
+    "tmedia_30min_C": 25.793329928200023,
+    "tmedia_60min_C": null,
+    "tmedia_final_C": 25.793329928200023,
+    "paredes_final_C": {
+      "paredX0": 30.816915001600023,
+      "paredX4": 30.816915001600023,
+      "paredY0": 30.816915001600023,
+      "paredY3": 30.816915001600023,
+      "suelo": 30.816915001600023,
+      "techo": 30.816915001600023,
+      "cama": 30.816915001600023
+    },
+    "desfase_aire_pared_K": -5.0235850734,
+    "caudal_fan_medio_m3s": 0.04420461907973757,
+    "caudal_ventana_medio_m3s": 0.044765382185302335,
+    "caudal_neto_medio_m3s": -0.0005607631055647618,
+    "calor_paredes_flujo_J": 275695.7291715121,
+    "balance": {
+      "perdida_aire_J": 186303.5243409702,
+      "perdida_paredes_J": 835916.1204897315,
+      "perdida_total_J": 1022219.6448307018,
+      "evacuado_ventilacion_J": -7125.50825377663,
+      "residuo_relativo": 1.0069706234758937
+    }
+  }
+}

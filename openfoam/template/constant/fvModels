@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvModels; }
+// Sin modelos: el original (v2512) usaba buoyancyTurbSource para la
+// produccion de flotacion en k-omega SST, y OF13 no tiene equivalente para
+// SST (solo existe buoyantKEpsilon). Se omite y se valida el efecto contra
+// los numeros del original; ver docs/ADAPTACION_OF13.md.

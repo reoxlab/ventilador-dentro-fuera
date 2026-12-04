@@ -3,3 +3,8 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 *.mp4
+openfoam/runs/
+openfoam/log.allrun
+openfoam/log.makeMesh
+openfoam/lib/lumpedMassTemperatureRixuko/Make/linux64GccDPInt32Opt/
+openfoam/lib/lumpedMassTemperatureRixuko/lnInclude/

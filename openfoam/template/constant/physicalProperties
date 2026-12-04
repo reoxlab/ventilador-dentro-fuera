@@ -1,0 +1,32 @@
+FoamFile { version 2.0; format ascii; class dictionary; object physicalProperties; }
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight       28.96;
+    }
+    thermodynamics
+    {
+        Cp              1005;
+        Hf              0;
+        Tref            292.15;   // hs = Cp*(T - Tamb): la entalpia sensible
+        Href            0;       // se referencia a 21,111 C, la tienda
+    }
+    transport
+    {
+        mu              1.82e-05;
+        Pr              0.71;
+    }
+}

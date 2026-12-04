@@ -1,0 +1,66 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
+
+
+solvers
+{
+    "rho.*"
+    {
+        solver          PCG;
+        preconditioner  DIC;
+        tolerance       0;
+        relTol          0;
+    }
+    outdoor { solver PBiCGStab; preconditioner DILU; tolerance 1e-12; relTol 0; }
+    p_rgh
+    {
+        solver          GAMG;
+        smoother        DICGaussSeidel;
+        tolerance       1e-8;
+        relTol          0.01;
+    }
+    p_rghFinal
+    {
+        $p_rgh;
+        tolerance       1e-7;
+        relTol          0;
+        // Del original (radiatorUnderWindow): el solve final de presion se
+        // quedaba en su suelo de redondeo justo por encima de la tolerancia
+        // 1e-8 y gastaba 1000 iteraciones por paso ahi.
+        maxIter         100;
+    }
+    "(U|h|e|k|omega)"
+    {
+        solver          PBiCGStab;
+        preconditioner  DILU;
+        tolerance       1e-7;
+        relTol          0.1;
+    }
+    "(U|h|e|k|omega)Final"
+    {
+        $U;
+        relTol          0;
+    }
+}
+
+PIMPLE
+{
+    momentumPredictor           yes;
+    nOuterCorrectors            2;
+    nCorrectors                 2;
+    nNonOrthogonalCorrectors    0;
+    // OF13 conserva pRefPoint (findRefCell): es el mecanismo seguro en
+    // paralelo, porque pRefCell es un indice global y un rango no contiene
+    // necesariamente esa celda. pRefValue 1e5 es la p_rgh hidrostatica en
+    // ese punto. La referencia no se usa en la practica: prghPressure
+    // impone Dirichlet en street/sky (p_rgh.needReference() es falso).
+    pRefPoint                   (2 1.5 1.3);
+    pRefValue                   100000;
+}
+
+relaxationFactors
+{
+    equations
+    {
+        ".*"    1;
+    }
+}

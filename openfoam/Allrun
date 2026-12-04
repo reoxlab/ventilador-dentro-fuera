@@ -1,0 +1,76 @@
+#!/bin/bash
+# Ventilador dentro-fuera v0.2.0: CFD real con OpenFOAM 13 (solver fluid).
+#
+#   ./Allrun [--setup-only] in|out [nProcs]
+#   ./Allrun [--setup-only] both [nProcs]
+#
+# in              ventilador soplando hacia adentro, 0-3600 s
+# out             ventilador extrayendo, 0-3600 s
+# both            las dos configuraciones, in primero
+# nProcs          rangos MPI; por defecto 4 (Magi comparte con JAX-FEM)
+# --setup-only    construye la malla y escribe la corrida sin resolver
+#
+# Cada corrida se resuelve en 4 tramos de 900 s desde el último tiempo,
+# para poder parar entre tramos si Magi se satura (el tuneo GAMG de
+# JAX-FEM corre a la vez con prioridad baja). Antes de cada tramo se
+# comprueba la carga (load a 1 min < 4) y el disco libre (> 5 GB), y se
+# espera si no se cumplen. Todo corre con nice 19 para no estorbar.
+# Los campos se escriben cada 900 s, en los límites de tramo; la media del aire, cada 10 s.
+cd "$(dirname -- "$0")" || exit 1
+set -euo pipefail
+command -v foamRun > /dev/null || { echo "falta OpenFOAM 13: source /opt/openfoam13/etc/bashrc primero" >&2; exit 1; }
+python3 -c "import numpy" 2> /dev/null || { echo "python3 necesita NumPy" >&2; exit 1; }
+
+setupOnly=false
+if [ "${1:-}" = "--setup-only" ]; then setupOnly=true; shift; fi
+run=${1:-}
+case "$run" in
+  in|out) nproc=${2:-4} ;;
+  both) nproc=${2:-4} ;;
+  *) echo "uso: $0 [--setup-only] in|out|both [nProcs]" >&2; exit 2 ;;
+esac
+[[ $nproc =~ ^[1-9][0-9]*$ ]] || { echo "nProcs debe ser un entero positivo" >&2; exit 2; }
+
+# La malla es compartida: la primera llamada la escribe en mesh/
+# (scripts/make_mesh.py, 107 bloques, ~75 600 celdas) y la comprueba.
+if [ ! -f "mesh/constant/polyMesh/points" ]; then
+  rm -rf mesh
+  python3 scripts/make_mesh.py mesh > log.makeMesh 2>&1 || { echo "la malla no se escribio: log.makeMesh" >&2; exit 1; }
+  grep -q 'Mesh OK' mesh/log.checkMesh || { echo "mesh: checkMesh fallo, ver mesh/log.checkMesh" >&2; exit 1; }
+  grep -E '^ +cells:' mesh/log.checkMesh
+fi
+
+resolver() {
+  local cfg=$1
+  local r=runs/$cfg
+  rm -rf "$r"
+  python3 scripts/make_case.py "$cfg" "$r" --nprocs "$nproc" --mesh mesh --end 900
+  ( cd "$r" && decomposePar -force > log.decomposePar 2>&1 )
+  $setupOnly && { echo "preparada, sin resolver: $r"; return 0; }
+  ( cd "$r"
+    rm -f log.foamRun
+    for end in 900 1800 2700 3600; do
+      # Esperar hueco en Magi antes de cada tramo: load < 4 y > 5 GB libres.
+      while :; do
+        carga=$(uptime | sed 's/.*load average: \([0-9.]*\).*/\1/')
+        libre=$(df --output=avail -BG /home | tail -1 | tr -dc '0-9')
+        if awk -v c="$carga" 'BEGIN { exit !(c < 4) }' && [ "${libre:-0}" -gt 5 ]; then break; fi
+        echo "$r: esperando hueco (load $carga, libres ${libre}G) antes del tramo a $end s"
+        sleep 300
+      done
+      sed -i "s/endTime [0-9.]*;/endTime $end;/" system/controlDict
+      nice -n 19 mpirun -np "$nproc" --oversubscribe foamRun -parallel -fileHandler collated >> log.foamRun 2>&1
+      [ "$(grep -c '^End' log.foamRun)" -eq $(( end / 900 )) ] \
+        || { echo "$r: el tramo hasta $end s no termino, ver log.foamRun" >&2; exit 1; }
+      echo "$r: tramo hasta $end s terminado"
+    done
+  )
+  echo "resuelta: $r"
+}
+
+if [ "$run" = "both" ]; then
+  resolver in
+  resolver out
+else
+  resolver "$run"
+fi
