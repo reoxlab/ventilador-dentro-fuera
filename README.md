@@ -18,7 +18,6 @@ El [balance y la calibración del modelo reducido](docs/modelo.md)
 decían OUT 16:58 min e IN 41:31 min, con paredes y muebles de
 36 000 J/K. El CFD, con paredes reales de 4,57 MJ/K (127 veces más),
 corrige ambos números: el aire se queda anclado a las paredes
-(~4,8 K por debajo de ellas a 60 min) y el enfriamiento se frena.
 
 **Modelado con OpenFOAM.**
 

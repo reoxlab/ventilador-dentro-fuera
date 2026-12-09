@@ -38,7 +38,7 @@ Cm quedó en la cota inferior del ajuste (36 000 J/K, igual a Ca): el optimizado
 
 Se ajustan los siete parámetros efectivos en escala logarítmica por mínimos cuadrados acotados. Se pondera cada residuo térmico con la escala que figura en `scripts/calibrar.py`. Se añaden residuos unilaterales si OUT va por delante a 420 s o sigue por detrás a 600 s, con escala de 0.3 K, y un residuo unilateral adicional que exige OUT por delante al menos 0.3 K a 570 s (9:30 min), con escala de 0.1 K, para que el cruce quede con margen dentro del intervalo de 7 a 10 min (v0.1.1). La integración usa Python con Numba, el ajuste usa SciPy y el vídeo se genera con Pygame y ffmpeg. Se representan las metas temporales con anclas de 21 °C a 1020 s para OUT y 2520 s para IN. Los parámetros efectivos se ajustaron a las curvas observadas y carecen de mediciones de laboratorio. La capacidad absoluta requiere fijar una escala, pues multiplicar todas las capacidades y conductancias por el mismo factor conserva las temperaturas.
 
-La tabla compara el ajuste con las lecturas del reel de Unreality Studio. El residuo es modelo menos referencia. Se muestran centésimas para describir el cálculo, aunque las temperaturas del reel se leen a décimas. [Reel de referencia](https://www.instagram.com/reel/Dgf5hnNhSd0/)
+La tabla compara el ajuste con las lecturas. El residuo es modelo menos referencia. Se muestran centésimas para describir el cálculo, aunque las temperaturas del reel se leen a décimas.
 
 | Modo | Tiempo simulado | Referencia (°C) | Modelo (°C) | Residuo (K) |
 | --- | --- | ---: | ---: | ---: |
